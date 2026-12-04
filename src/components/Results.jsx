@@ -87,7 +87,7 @@ function getLifestyleMatchReasons(car, answers = {}) {
   return reasons.slice(0, 3);
 }
 
-export default function Results({ recommendations = [], answers = {}, onRestart }) {
+export default function Results({ recommendations = [], answers = {}, onRestart, onTestDrive }) {
   const [visible, setVisible] = useState(false);
   const [listingCar, setListingCar] = useState(null);
   const [isComparing, setIsComparing] = useState(false);
@@ -285,24 +285,33 @@ export default function Results({ recommendations = [], answers = {}, onRestart 
                     </div>
                   </div>
 
-                  {/* Find Listings CTA */}
-                  <button
-                    id={`find-listings-${car.id}`}
-                    onClick={(e) => handleFindListings(e, car)}
-                    className={`w-full py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer border ${
-                      idx === 0
-                        ? "bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-primary-dark)] text-white border-transparent shadow-[0_0_20px_rgba(99,102,241,0.2)] hover:shadow-[0_0_30px_rgba(99,102,241,0.4)]"
-                        : "bg-white/5 border-white/10 text-white/70 hover:bg-[var(--color-primary)]/10 hover:border-[var(--color-primary)]/30 hover:text-white"
-                    }`}
-                  >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                    Find Real Listings
-                    <svg className="w-3.5 h-3.5 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                    </svg>
-                  </button>
+                  {/* Actions: Test Drive in 3D & Find Listings */}
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    {onTestDrive && (
+                      <button
+                        type="button"
+                        onClick={() => onTestDrive(car)}
+                        className="flex-1 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 hover:text-cyan-200 border border-cyan-400/30 hover:border-cyan-400/60 shadow-sm"
+                      >
+                        <span className="text-base">🏎️</span>
+                        Test Drive in 3D
+                      </button>
+                    )}
+                    <button
+                      id={`find-listings-${car.id}`}
+                      onClick={(e) => handleFindListings(e, car)}
+                      className={`flex-1 py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer border ${
+                        idx === 0
+                          ? "bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-primary-dark)] text-white border-transparent shadow-[0_0_20px_rgba(99,102,241,0.2)] hover:shadow-[0_0_30px_rgba(99,102,241,0.4)]"
+                          : "bg-white/5 border-white/10 text-white/70 hover:bg-[var(--color-primary)]/10 hover:border-[var(--color-primary)]/30 hover:text-white"
+                      }`}
+                    >
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                      </svg>
+                      Find Real Listings
+                    </button>
+                  </div>
                 </div>
               </div>
             );
@@ -339,15 +348,27 @@ export default function Results({ recommendations = [], answers = {}, onRestart 
                       ${car.price.toLocaleString()}
                     </p>
                     <p className="text-white/30 text-xs mb-2">{matchPercent(car.score)}% match · {car.type}</p>
-                    <button
-                      onClick={(e) => handleFindListings(e, car)}
-                      className="text-xs text-[var(--color-primary-light)] hover:text-white flex items-center gap-1 transition-colors cursor-pointer bg-transparent border-none font-medium p-0"
-                    >
-                      <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                      </svg>
-                      Find Listings
-                    </button>
+                    <div className="flex items-center gap-3">
+                      {onTestDrive && (
+                        <button
+                          type="button"
+                          onClick={() => onTestDrive(car)}
+                          className="text-xs text-cyan-300 hover:text-cyan-200 flex items-center gap-1 transition-colors cursor-pointer bg-transparent border-none font-semibold p-0"
+                        >
+                          <span>🏎️</span>
+                          Test Drive
+                        </button>
+                      )}
+                      <button
+                        onClick={(e) => handleFindListings(e, car)}
+                        className="text-xs text-[var(--color-primary-light)] hover:text-white flex items-center gap-1 transition-colors cursor-pointer bg-transparent border-none font-medium p-0"
+                      >
+                        <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        Find Listings
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}

@@ -103,6 +103,16 @@ export default function Navbar({
               Explore Models
             </button>
             <button
+              onClick={() => handleNavClick("game")}
+              className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer border ${
+                phase === "game"
+                  ? "text-cyan-300 bg-cyan-500/20 border-cyan-400/50"
+                  : "text-cyan-300/90 hover:text-cyan-200 bg-cyan-500/10 border-cyan-400/25 hover:border-cyan-400/50"
+              }`}
+            >
+              3D Driving Game
+            </button>
+            <button
               onClick={() => handleNavClick("about")}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer bg-transparent border-none ${
                 phase === "about" ? "text-white bg-white/10" : "text-white/60 hover:text-white"
@@ -198,6 +208,14 @@ export default function Navbar({
             className="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-white/70 hover:text-white"
           >
             Explore Models
+          </button>
+          <button
+            onClick={() => handleNavClick("game")}
+            className={`w-full text-left px-3 py-2 rounded-lg text-sm font-semibold ${
+              phase === "game" ? "bg-cyan-500/20 text-cyan-300" : "text-cyan-300 hover:bg-white/5"
+            }`}
+          >
+            3D Driving Game
           </button>
           <button
             onClick={() => handleNavClick("about")}

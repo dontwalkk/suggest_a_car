@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>APEX HORIZON ONLINE — 3D Multiplayer Driving</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/examples/jsm/",
+        "@dimforge/rapier3d-compat": "/vendor/rapier/rapier.mjs"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Live In-Game HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Left: Player Profile & Minimap -->
+    <div class="hud-top-left">
+      <div class="glass-card player-pill">
+        <div class="player-avatar" id="hud-level-badge">LV 1</div>
+        <div class="player-meta">
+          <div class="player-name" id="hud-username">Driver</div>
+          <div class="xp-track"><div class="xp-fill" id="hud-xp-fill"></div></div>
+        </div>
+        <div class="player-money" id="hud-money">$8,500</div>
+      </div>
+
+      <div class="minimap-wrap glass-card">
+        <canvas id="minimap" width="180" height="180"></canvas>
+        <div class="minimap-footer">
+          <span id="hud-zone">Downtown</span>
+          <span id="hud-time">10:30</span>
+        </div>
+      </div>
+
+      <!-- Wanted Stars -->
+      <div id="wanted-bar" class="glass-card wanted-bar hidden">
+        <span class="wanted-label">POLICE PURSUIT</span>
+        <div id="wanted-stars" class="wanted-stars">★☆☆☆☆</div>
+        <div class="escape-track"><div id="escape-fill" class="escape-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Top Center: Activity / Race Banner & Drift Combo -->
+    <div class="hud-top-center">
+      <div id="server-pill" class="glass-card server-pill">
+        <span class="dot online"></span>
+        <span id="hud-server-name">Horizon Public #1</span>
+        <span id="hud-player-count">1/25</span>
+      </div>
+
+      <div id="activity-banner" class="glass-card activity-banner hidden">
+        <div class="activity-title" id="activity-title">NEON DOWNTOWN SPRINT</div>
+        <div class="activity-stats">
+          <span id="activity-pos">P1/4</span>
+          <span id="activity-cp">CP 0/9</span>
+          <span id="activity-timer">00:00.0</span>
+        </div>
+      </div>
+
+      <div id="drift-pill" class="glass-card drift-pill hidden">
+        <span class="drift-label">DRIFT</span>
+        <span id="drift-score" class="drift-score">+0</span>
+        <span id="drift-mult" class="drift-mult">x1.0</span>
+      </div>
+
+      <div id="prompt-pill" class="glass-card prompt-pill hidden"></div>
+    </div>
+
+    <!-- Top Right: Quick Actions & Chat -->
+    <div class="hud-top-right">
+      <div class="quick-btns">
+        <button class="icon-btn" id="btn-hud-police" title="Start Police Chase (P)">🚓</button>
+        <button class="icon-btn" id="btn-hud-garage" title="Garage (G)">🔧</button>
+        <button class="icon-btn" id="btn-hud-shop" title="Dealership (B)">🏎️</button>
+        <button class="icon-btn" id="btn-hud-pause" title="Pause (ESC)">☰</button>
+      </div>
+
+      <div class="glass-card chat-box" id="chat-box">
+        <div class="chat-messages" id="chat-messages"></div>
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" type="text" maxlength="160" placeholder="Press Enter to chat..." autocomplete="off" />
+        </form>
+      </div>
+    </div>
+
+    <!-- Bottom Left: Vehicle Status & Camera Indicator -->
+    <div class="hud-bottom-left">
+      <div class="glass-card vehicle-status">
+        <div class="status-row">
+          <span id="hud-car-name">Audi RS Q8</span>
+          <span id="hud-cam-mode" class="badge">CHASE CAM [C]</span>
+        </div>
+        <div class="damage-row">
+          <span>INTEGRITY</span>
+          <div class="bar-track"><div id="hud-health-fill" class="bar-fill health"></div></div>
+        </div>
+        <div class="controls-hint">WASD Drive • Space Drift • Shift Nitro • E Exit • C Cam • R Reset</div>
+      </div>
+    </div>
+
+    <!-- Bottom Right: AAA Speedometer, RPM, Gear & Nitro -->
+    <div class="hud-bottom-right">
+      <div class="glass-card cluster">
+        <div class="tachometer">
+          <svg viewBox="0 0 180 120" class="tach-svg">
+            <path d="M 20 102 A 72 72 0 1 1 160 102" class="tach-bg" />
+            <path id="tach-arc" d="M 20 102 A 72 72 0 1 1 160 102" class="tach-fg" />
+          </svg>
+          <div class="cluster-center">
+            <div class="speed-val" id="hud-speed">0</div>
+            <div class="speed-unit">MPH</div>
+          </div>
+          <div class="gear-box" id="hud-gear">N</div>
+        </div>
+        <div class="nitro-row">
+          <span class="nitro-tag">N2O</span>
+          <div class="bar-track"><div id="hud-nitro-fill" class="bar-fill nitro"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Countdown / Toast Overlay -->
+    <div id="countdown-overlay" class="countdown-overlay hidden">3</div>
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button class="touch-btn" id="touch-left">◀</button>
+        <button class="touch-btn" id="touch-right">▶</button>
+      </div>
+      <div class="touch-center">
+        <button class="touch-btn small" id="touch-cam">CAM</button>
+        <button class="touch-btn small" id="touch-exit">EXIT</button>
+        <button class="touch-btn small" id="touch-action">ACT</button>
+      </div>
+      <div class="touch-right">
+        <button class="touch-btn nitro" id="touch-nitro">N2O</button>
+        <button class="touch-btn drift" id="touch-drift">DRIFT</button>
+        <button class="touch-btn brake" id="touch-brake">REV</button>
+        <button class="touch-btn gas" id="touch-gas">GAS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Menu / Auth / Lobby Overlay -->
+  <div id="main-menu" class="modal-backdrop">
+    <div class="menu-shell glass-panel">
+      <div class="menu-hero">
+        <div class="brand-tag">OPEN WORLD MULTIPLAYER</div>
+        <h1>APEX <span>HORIZON</span></h1>
+        <p>Real-time 3D city driving, street races, drifting, police chases &amp; custom builds.</p>
+
+        <div class="auth-card glass-card" id="auth-card">
+          <div class="auth-tabs">
+            <button class="tab-btn active" data-auth-tab="guest">Quick Play</button>
+            <button class="tab-btn" data-auth-tab="login">Sign In</button>
+            <button class="tab-btn" data-auth-tab="register">Create Account</button>
+          </div>
+          <div id="auth-logged-in" class="hidden">
+            <div class="signed-banner">
+              Signed in as <strong id="menu-username">Driver</strong> • Lv <span id="menu-level">1</span> • <span id="menu-money">$0</span>
+            </div>
+            <button id="btn-switch-account" class="btn ghost small">Switch Account</button>
+          </div>
+          <form id="auth-form" class="auth-form">
+            <input id="auth-username" type="text" placeholder="Driver Name" maxlength="18" />
+            <input id="auth-password" type="password" placeholder="Password" class="hidden" />
+            <button type="submit" class="btn primary" id="auth-submit-btn">Continue as Guest</button>
+          </form>
+          <div id="auth-error" class="form-error"></div>
+        </div>
+      </div>
+
+      <div class="menu-nav">
+        <button class="menu-btn primary-glow" id="btn-menu-play">
+          <span class="m-title">PLAY ONLINE</span>
+          <span class="m-sub">Drop directly into the live 3D open world</span>
+        </button>
+        <button class="menu-btn" id="btn-menu-garage">
+          <span class="m-title">GARAGE</span>
+          <span class="m-sub">Paint, rims, spoilers, body kits &amp; engine tuning</span>
+        </button>
+        <button class="menu-btn" id="btn-menu-shop">
+          <span class="m-title">DEALERSHIP</span>
+          <span class="m-sub">Buy Sports, Supercars, Muscle, SUVs, Trucks &amp; Drift</span>
+        </button>
+        <button class="menu-btn" id="btn-menu-multiplayer">
+          <span class="m-title">MULTIPLAYER SERVERS</span>
+          <span class="m-sub">Public lobbies (25 max) &amp; private friend invites</span>
+        </button>
+        <button class="menu-btn" id="btn-menu-leaderboards">
+          <span class="m-title">LEADERBOARDS</span>
+          <span class="m-sub">Fastest race times, top levels &amp; drift records</span>
+        </button>
+        <button class="menu-btn" id="btn-menu-settings">
+          <span class="m-title">SETTINGS</span>
+          <span class="m-sub">Graphics, audio mixers, sensitivity &amp; controls</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-Modals: Garage, Dealership, Multiplayer, Leaderboards, Settings, Pause -->
+  <div id="sub-modal" class="modal-backdrop hidden">
+    <div class="sub-panel glass-panel">
+      <div class="sub-header">
+        <h2 id="sub-modal-title">GARAGE</h2>
+        <div class="sub-header-right">
+          <span class="money-pill" id="modal-money">$0</span>
+          <button class="btn ghost" id="btn-close-modal">Close [ESC]</button>
+        </div>
+      </div>
+      <div id="sub-modal-body" class="sub-body"></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
+

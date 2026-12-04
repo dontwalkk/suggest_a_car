@@ -1,0 +1,19 @@
+{
+  "name": "apex-horizon-online",
+  "version": "1.0.0",
+  "description": "3D Online Multiplayer Open-World Driving Game",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --experimental-sqlite server/index.js",
+    "dev": "node --experimental-sqlite --watch server/index.js",
+    "test": "node --experimental-sqlite --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "carsuggest": "file:..",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "three": "^0.174.0"
+  }
+}

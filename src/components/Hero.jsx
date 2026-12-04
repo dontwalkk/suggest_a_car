@@ -114,6 +114,16 @@ export default function Hero({ onStart, onNavigate }) {
           {onNavigate && (
             <button
               type="button"
+              onClick={() => onNavigate("game")}
+              className="inline-flex items-center gap-2 px-6 py-5 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-base font-bold border border-cyan-400/40 backdrop-blur-md transition-all cursor-pointer hover:scale-105"
+            >
+              Play 3D Driving Game
+            </button>
+          )}
+
+          {onNavigate && (
+            <button
+              type="button"
               onClick={() => onNavigate("about")}
               className="inline-flex items-center gap-2 px-6 py-5 rounded-2xl bg-white/10 hover:bg-white/15 text-white/90 text-base font-semibold border border-white/15 backdrop-blur-md transition-all cursor-pointer"
             >

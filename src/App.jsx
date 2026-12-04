@@ -8,6 +8,7 @@ import AboutPage from "./components/AboutPage";
 import PrivacyPolicyPage from "./components/PrivacyPolicyPage";
 import ContactUsPage from "./components/ContactUsPage";
 import ListingSearch from "./components/ListingSearch";
+import DrivingGamePage from "./components/DrivingGamePage";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import questions from "./data/questions";
@@ -18,6 +19,7 @@ const PHASES = {
   QUIZ: "quiz",
   LOADING: "loading",
   RESULTS: "results",
+  GAME: "game",
   ABOUT: "about",
   PRIVACY: "privacy",
   CONTACT: "contact",
@@ -53,6 +55,7 @@ function parseInitialRoute() {
     return { phase: PHASES.RESULTS, answers: null, recommendations: null };
   }
 
+  if (cleanRoute === "game") return { phase: PHASES.GAME, answers: {}, recommendations: [] };
   if (cleanRoute === "about") return { phase: PHASES.ABOUT, answers: {}, recommendations: [] };
   if (cleanRoute === "privacy" || cleanRoute === "privacy-policy" || cleanRoute === "privacypolicy") {
     return { phase: PHASES.PRIVACY, answers: {}, recommendations: [] };
@@ -182,6 +185,13 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
+  const handleTestDrive = useCallback((car) => {
+    const slug = (car?.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    window.location.hash = `#/game?car=${slug}`;
+    setPhase(PHASES.GAME);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
   const showFooter =
     phase === PHASES.HERO ||
     phase === PHASES.RESULTS ||
@@ -210,9 +220,14 @@ export default function App() {
               <HomeContent
                 onStartQuiz={handleStart}
                 onFindListings={(car) => setHomeListingCar(car)}
+                onTestDrive={handleTestDrive}
               />
             </div>
           </>
+        )}
+
+        {phase === PHASES.GAME && (
+          <DrivingGamePage onExit={() => handleNavigate(PHASES.HERO)} />
         )}
 
         {phase === PHASES.ABOUT && (
@@ -244,6 +259,7 @@ export default function App() {
             recommendations={recommendations}
             answers={answers}
             onRestart={handleRestart}
+            onTestDrive={handleTestDrive}
           />
         )}
       </main>
